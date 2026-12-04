@@ -46,7 +46,7 @@ Poetry
 
 Клонируйте репозиторий:
 
-git clone <https://github.com/djenilos-alt>
+git clone https://github.com/djenilos-alt/habit_tracker.git
 cd habit_tracker
 
 Установите зависимости:
