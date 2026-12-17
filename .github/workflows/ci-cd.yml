@@ -1,4 +1,4 @@
-name: Habit Tracker CI/CD
+﻿name: Habit Tracker CI/CD
 
 on:
   push:
@@ -73,3 +73,29 @@ jobs:
 
       - name: Build Docker image
         run: docker build -t habit-tracker:${{ github.sha }} .
+
+  deploy:
+    name: Deploy to Yandex Cloud VM
+    runs-on: ubuntu-latest
+    needs: quality-and-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/homework/cicd'
+
+    steps:
+      - name: Deploy application
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/id_ed25519 \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            'cd ~/habit_tracker &&
+             git fetch origin homework/cicd &&
+             git reset --hard origin/homework/cicd &&
+             docker compose up -d --build --remove-orphans &&
+             docker compose restart nginx'
