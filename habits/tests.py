@@ -157,6 +157,7 @@ class HabitValidatorTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn("related_habit", response.data)
 
+
 class HabitReminderTests(APITestCase):
     def setUp(self):
         self.user = User.objects.create_user(
